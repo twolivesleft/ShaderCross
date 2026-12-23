@@ -22,24 +22,24 @@ void HlslTranslator2::outputCode(const Target& target, const char* sourcefilenam
 		}
 	}
 
-	spirv_cross::CompilerHLSL* compiler = new spirv_cross::CompilerHLSL(spirv);
+	spirv_cross::CompilerHLSL compiler(spirv);
 
-	compiler->set_entry_point("main", executionModel());
+	compiler.set_entry_point("main", executionModel());
 
-	spirv_cross::CompilerGLSL::Options glslOpts = compiler->CompilerGLSL::get_common_options();
+	spirv_cross::CompilerGLSL::Options glslOpts = compiler.CompilerGLSL::get_common_options();
 	glslOpts.vertex.fixup_clipspace = true;
-	compiler->CompilerGLSL::set_common_options(glslOpts);
+	compiler.CompilerGLSL::set_common_options(glslOpts);
 
-	spirv_cross::CompilerHLSL::Options opts = compiler->get_hlsl_options();
+	spirv_cross::CompilerHLSL::Options opts = compiler.get_hlsl_options();
 	if (target.version > 9) {
 		opts.shader_model = 40;
 	}
 	else {
 		opts.shader_model = 30;
 	}
-	compiler->set_hlsl_options(opts);
+	compiler.set_hlsl_options(opts);
 
-	std::string hlsl = compiler->compile();
+	std::string hlsl = compiler.compile();
 	if (output) {
 		strcpy(output, hlsl.c_str());
 	}
@@ -52,17 +52,17 @@ void HlslTranslator2::outputCode(const Target& target, const char* sourcefilenam
 
 	if (stage == StageVertex) {
 		std::vector<std::string> inputs;
-		auto variables = compiler->get_active_interface_variables();
+		auto variables = compiler.get_active_interface_variables();
 		for (auto var : variables) {
-			if (compiler->get_storage_class(var) == spv::StorageClassInput) {
-				if (compiler->get_type_from_variable(var).vecsize == 4 && compiler->get_type_from_variable(var).columns == 4) {
-					inputs.push_back(compiler->get_name(var) + "_0");
-					inputs.push_back(compiler->get_name(var) + "_1");
-					inputs.push_back(compiler->get_name(var) + "_2");
-					inputs.push_back(compiler->get_name(var) + "_3");
+			if (compiler.get_storage_class(var) == spv::StorageClassInput) {
+				if (compiler.get_type_from_variable(var).vecsize == 4 && compiler.get_type_from_variable(var).columns == 4) {
+					inputs.push_back(compiler.get_name(var) + "_0");
+					inputs.push_back(compiler.get_name(var) + "_1");
+					inputs.push_back(compiler.get_name(var) + "_2");
+					inputs.push_back(compiler.get_name(var) + "_3");
 				}
 				else {
-					inputs.push_back(compiler->get_name(var));
+					inputs.push_back(compiler.get_name(var));
 				}
 			}
 		}

@@ -36,36 +36,36 @@ void MetalTranslator2::outputCode(const Target& target, const char* sourcefilena
 		}
 	}
 
-	spirv_cross::CompilerMSL* compiler = new spirv_cross::CompilerMSL(spirv);
+	spirv_cross::CompilerMSL compiler(spirv);
 
-	compiler->set_entry_point("main", convert(stage));
-	compiler->rename_entry_point("main", "xlatMtlMain", convert(stage));
+	compiler.set_entry_point("main", convert(stage));
+	compiler.rename_entry_point("main", "xlatMtlMain", convert(stage));
     
 	{
-		spirv_cross::CompilerGLSL::Options opts = compiler->get_common_options();
+		spirv_cross::CompilerGLSL::Options opts = compiler.get_common_options();
 		opts.version = target.version;
 		opts.es = target.es;
 		opts.force_temporary = false;
 		opts.vulkan_semantics = false;
 		opts.vertex.fixup_clipspace = false;
-		compiler->set_common_options(opts);
+		compiler.set_common_options(opts);
 	}
 
 	{
-		spirv_cross::CompilerMSL::Options opts = compiler->get_msl_options();
+		spirv_cross::CompilerMSL::Options opts = compiler.get_msl_options();
 		opts.platform = target.system == iOS ? spirv_cross::CompilerMSL::Options::iOS : spirv_cross::CompilerMSL::Options::macOS;
 		opts.enable_decoration_binding = true;
         
         opts.force_native_arrays = true;
-		compiler->set_msl_options(opts);
+		compiler.set_msl_options(opts);
 	}
 
 	spirv_cross::MSLResourceBinding mslBinding;
 	mslBinding.stage = convert(stage);
 	mslBinding.msl_buffer = stage == StageVertex ? 1 : 0;
-	compiler->add_msl_resource_binding(mslBinding);
+	compiler.add_msl_resource_binding(mslBinding);
     
-	std::string metal = compiler->compile();
+	std::string metal = compiler.compile();
     
 	if (output) {
 		strcpy(output, metal.c_str());
