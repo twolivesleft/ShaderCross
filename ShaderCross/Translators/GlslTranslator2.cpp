@@ -22,10 +22,10 @@ void GlslTranslator2::outputCode(const Target& target, const char* sourcefilenam
 		}
 	}
 
-	spirv_cross::CompilerGLSL* compiler = new spirv_cross::CompilerGLSL(spirv);
+	spirv_cross::CompilerGLSL compiler(spirv);
 
-	compiler->set_entry_point("main", executionModel());
-	spirv_cross::CompilerGLSL::Options opts = compiler->get_common_options();
+	compiler.set_entry_point("main", executionModel());
+	spirv_cross::CompilerGLSL::Options opts = compiler.get_common_options();
 	opts.vertex.fixup_clipspace = false;
 	opts.version = target.version;
 	opts.es = target.es;
@@ -43,9 +43,9 @@ void GlslTranslator2::outputCode(const Target& target, const char* sourcefilenam
 		opts.relax_everything = true;
 #endif
 	}
-	compiler->set_common_options(opts);
+	compiler.set_common_options(opts);
 
-	std::string glsl = compiler->compile();
+	std::string glsl = compiler.compile();
 	if (output) {
 		strcpy(output, glsl.c_str());
 	}
